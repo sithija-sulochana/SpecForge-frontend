@@ -6,15 +6,14 @@ import {
     Sparkles,
     LoaderCircle
 } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-
-import {
-    projectInputSchema,
-    type projectInput
-} from "../schemas/workflow.schema";
+import { useNavigate } from "react-router";
+import { toast } from "sonner";
+import { useStartWorkflow } from "../hooks/useStartWorkflow";
+import { getApiErrorMessage }from "@/lib/apiError";
+import {projectInputSchema,type projectInput} from "../schemas/workflow.schema";
 
 
 const examples = [
@@ -43,6 +42,8 @@ const examples = [
 
 
 export default function ProjectInputForm() {
+    const navigate = useNavigate();
+    const startMutation = useStartWorkflow();
 
     const form = useForm<projectInput>({
 
@@ -66,9 +67,18 @@ export default function ProjectInputForm() {
 
 
     async function onSubmit(data: projectInput) {
+        if(startMutation.isPending)return;
 
-        // Connect useStartWorkflow here later.
-        console.log(data);
+        try{
+            const result = await startMutation.mutateAsync(data);
+            toast.success("Project submitted successfuly !")
+            navigate(
+            `/workflows/${result.workflowId}`
+        );
+        }catch(error){
+            toast.error(getApiErrorMessage(error))
+        }
+
 
     }
 
@@ -157,8 +167,8 @@ export default function ProjectInputForm() {
                     >
 
                         {isSubmitting ? (
-
                             <>
+                            
                                 <LoaderCircle
                                     className="size-4 animate-spin"
                                 />
@@ -169,12 +179,10 @@ export default function ProjectInputForm() {
 
                             <>
                                 Generate SRS
-
                                 <ArrowUpRight className="size-4" />
                             </>
 
                         )}
-
                     </Button>
 
                 </div>
