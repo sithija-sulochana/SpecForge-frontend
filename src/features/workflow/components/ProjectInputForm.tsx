@@ -60,27 +60,21 @@ export default function ProjectInputForm() {
         name: "description"
     }) ?? "";
 
-    const {
-        errors,
-        isSubmitting
-    } = form.formState;
+    const {errors} = form.formState;
+    const {isSubmitting} = form.formState || startMutation.isPending
 
 
-    async function onSubmit(data: projectInput) {
-        if(startMutation.isPending)return;
 
-        try{
-            const result = await startMutation.mutateAsync(data);
-            toast.success("Project submitted successfuly !")
-            navigate(
-            `/workflows/${result.workflowId}`
-        );
-        }catch(error){
-            toast.error(getApiErrorMessage(error))
+const mutation = useStartWorkflow();
+    function onSubmit(data: projectInput) {
+    mutation.mutate(data, {
+        onSuccess: (submission) => {
+            toast.success("Workflow started successfully");
+
+            navigate(`/workflows/${submission.workflowId}`);
         }
-
-
-    }
+    });
+}
 
 
     return (

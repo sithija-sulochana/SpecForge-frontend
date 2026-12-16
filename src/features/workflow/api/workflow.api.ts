@@ -14,7 +14,7 @@ export async function startWorkflow(
 export async function getWorkflowStatus(workflowId: string, signal?: AbortSignal) : Promise<workflowSubmissionResponse>{
  
     const response = await apiClient.get<workflowSubmissionResponse>(
-        `/workflow/status/${workflowId}`,
+        `/workflow/${workflowId}/status`,
         {signal});
     return response.data;
 }

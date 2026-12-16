@@ -1,8 +1,6 @@
 export type WorkflowStatus =
     | "PENDING"
     | "QUEUED"
-    | "RESUME_QUEUED"
-    | "RESUMING"
     | "EXTRACTING"
     | "ANALYZING"
     | "GAP_ANALYZING"
@@ -12,10 +10,11 @@ export type WorkflowStatus =
     | "SRS_DRAFT_READY"
     | "REVIEWING_SRS"
     | "REVISING_SRS"
+    | "RESUME_QUEUED"
+    | "RESUMING"
     | "SRS_REVIEWED"
     | "HUMAN_REVIEW_REQUIRED"
     | "FAILED";
-    
 export interface WorkflowSubmission {
     workflowId: string;
     status: WorkflowStatus;
@@ -105,6 +104,68 @@ export interface StageExecutionMetric {
     durationMs: number;
 
     successful: boolean;
+
+    errorMessage: string | null;
+}
+export interface SrsSection {
+
+    sectionNumber: number;
+
+    type: string;
+
+    title: string;
+
+    content: string;
+
+    requirementIds: string[];
+}
+
+export interface SrsWriterResult {
+
+    projectName: string;
+
+    version: string;
+
+    sections: SrsSection[];
+}
+
+export interface WorkflowResult {
+
+    workflowId: string;
+
+    projectName: string | null;
+
+    status: WorkflowStatus;
+
+    extractionResult: ExtractionResult | null;
+
+    analystResult: unknown;
+
+    gapAnalysisResult: GapAnalysisResult | null;
+
+    writerResult: SrsWriterResult | null;
+
+    criticResult: unknown;
+
+    revisionCount: number;
+
+    errorMessage: string | null;
+
+    executionMetrics?: StageExecutionMetric[];
+
+    clarificationRound?: number;
+}
+export interface WorkflowStatusResponse {
+
+    workflowId: string;
+
+    projectName: string | null;
+
+    status: WorkflowStatus;
+
+    progress: number | null;
+
+    message: string;
 
     errorMessage: string | null;
 }
